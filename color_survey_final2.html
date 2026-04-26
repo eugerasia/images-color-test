@@ -1,0 +1,1358 @@
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Adjectives &amp; Scalar Thresholds Survey</title>
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --border: #e0ddd8;
+    --text: #1a1a1a;
+    --text-secondary: #555;
+    --accent: #2c5f8a;
+    --accent-light: #eef4fa;
+    --btn-bg: #2c5f8a;
+    --btn-hover: #1e4466;
+    --btn-text: #ffffff;
+    --scale-selected: #2c5f8a;
+    --scale-selected-text: #ffffff;
+    --error: #c0392b;
+    --progress-bg: #e0ddd8;
+    --progress-fill: #2c5f8a;
+    --font-body: 'Georgia', serif;
+    --font-ui: 'Trebuchet MS', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--progress-bg);
+    z-index: 100;
+  }
+  #progress-fill {
+    height: 100%;
+    background: var(--progress-fill);
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  #container {
+    width: 100%;
+    max-width: 760px;
+    margin-top: 24px;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 36px 40px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: var(--font-ui);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent-light);
+    letter-spacing: 0.3px;
+  }
+
+  h2 {
+    font-family: var(--font-ui);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-size: 13px;
+  }
+
+  p { margin-bottom: 12px; color: var(--text); }
+
+  .instructions {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+  .instructions p { margin-bottom: 8px; }
+  .instructions p:last-child { margin-bottom: 0; }
+
+  /* Question display */
+  .question-text {
+    font-size: 18px;
+    text-align: center;
+    margin: 24px 0;
+    padding: 20px;
+    background: var(--bg);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* Image display */
+  .strip-container {
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .strip-container img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .strip-guide {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 16px;
+    line-height: 1.8;
+  }
+  .rug-container {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .rug-container img {
+    max-width: 320px;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  /* Radio options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    background: var(--surface);
+  }
+  .option:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--btn-text);
+  }
+  .option input[type="radio"] { display: none; }
+
+  /* Scale (1-7) */
+  .scale-container {
+    margin: 20px 0;
+  }
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .scale-buttons {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+  }
+  .scale-btn {
+    width: 48px;
+    height: 48px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--text);
+  }
+  .scale-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .scale-btn.selected {
+    background: var(--scale-selected);
+    color: var(--scale-selected-text);
+    border-color: var(--scale-selected);
+  }
+
+  /* Navigation button */
+  .btn-next {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border: none;
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    margin-top: 16px;
+    letter-spacing: 0.5px;
+  }
+  .btn-next:hover { background: var(--btn-hover); }
+  .btn-next:disabled {
+    background: var(--border);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+  }
+  /* Hide Next button on trial screen — auto-advance on selection */
+  #screen-trial .btn-next { display: none; }
+
+  /* Demographic form */
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+  .form-group input[type="text"],
+  .form-group input[type="number"],
+  .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s ease;
+  }
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    transition: all 0.15s ease;
+  }
+  .radio-option:hover { border-color: var(--accent); background: var(--accent-light); }
+  .radio-option.selected { border-color: var(--accent); background: var(--accent); color: white; }
+  .radio-option input { display: none; }
+
+  /* Error message */
+  .error-msg {
+    color: var(--error);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    margin-top: 8px;
+    display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  /* Section header within trial */
+  .section-label {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  /* Trial counter */
+  .trial-counter {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: right;
+    margin-bottom: 12px;
+  }
+
+  /* Goodbye */
+  .goodbye-card {
+    text-align: center;
+    padding: 60px 40px;
+  }
+  .goodbye-card h1 { border: none; font-size: 28px; }
+  .goodbye-card p { font-size: 16px; color: var(--text-secondary); margin-top: 12px; }
+
+  /* Download button */
+  .btn-download {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 14px 28px;
+    background: var(--btn-bg);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .btn-download:hover { background: var(--btn-hover); }
+
+  /* ── Admin Panel ──────────────────────────────────────── */
+  #admin-toggle {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 9999;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  #admin-toggle:hover { opacity: 1; }
+
+  #admin-panel {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 10000;
+    overflow-y: auto;
+    padding: 32px;
+  }
+  #admin-panel.open { display: block; }
+
+  #admin-inner {
+    background: #fff;
+    border-radius: 10px;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 36px 40px;
+  }
+  #admin-inner h2 {
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 20px;
+    color: #2c5f8a;
+    margin-bottom: 8px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  #admin-inner h3 {
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 28px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e0ddd8;
+  }
+  #admin-inner p.hint {
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 10px;
+  }
+  #admin-inner label {
+    display: block;
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 14px 0 4px;
+  }
+  #admin-inner input[type=text],
+  #admin-inner textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid #e0ddd8;
+    border-radius: 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #1a1a1a;
+    background: #f8f7f4;
+    transition: border-color 0.15s;
+  }
+  #admin-inner input[type=text]:focus,
+  #admin-inner textarea:focus {
+    outline: none;
+    border-color: #2c5f8a;
+    background: #fff;
+  }
+  #admin-inner textarea { min-height: 80px; resize: vertical; }
+  .admin-row { display: flex; gap: 16px; }
+  .admin-row > div { flex: 1; }
+  .admin-btns {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e0ddd8;
+  }
+  .admin-btn {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .admin-btn-primary { background: #2c5f8a; color: #fff; }
+  .admin-btn-primary:hover { background: #1e4466; }
+  .admin-btn-secondary { background: #e0ddd8; color: #1a1a1a; }
+  .admin-btn-secondary:hover { background: #ccc; }
+  .admin-btn-close { background: #c0392b; color: #fff; margin-left: auto; }
+  .admin-btn-close:hover { background: #922b21; }
+  #admin-msg {
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 13px;
+    color: #2c5f8a;
+    margin-top: 10px;
+    min-height: 20px;
+  }
+
+</style>
+</head>
+<body>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="container">
+
+  <!-- CONSENT -->
+  <div class="screen active" id="screen-consent">
+    <div class="card">
+      <h1>Participant Information and Consent</h1>
+      <p>You are invited to take part in a research study on how people interpret sentences containing adjectives. The study is conducted as part of academic research in linguistics.</p>
+      <p><strong>Duration:</strong> approximately 25–35 minutes.</p>
+      <p><strong>What you will do:</strong> read sentences and make judgments about their meaning or naturalness. There are no right or wrong answers.</p>
+      <p><strong>Data:</strong> your responses will be recorded anonymously and used for research purposes only.</p>
+      <p><strong>Voluntary participation:</strong> participation is entirely voluntary. You may withdraw at any time by closing the browser.</p>
+      <p>By clicking <em>I agree</em> below, you confirm that you have read this information and consent to participate.</p>
+      <button class="btn-next" onclick="startDemographics()">I agree — Continue</button>
+    </div>
+  </div>
+
+  <!-- DEMOGRAPHICS -->
+  <div class="screen" id="screen-demographics">
+    <div class="card">
+      <h1>Background Information</h1>
+      <p style="margin-bottom:24px;color:var(--text-secondary);font-family:var(--font-ui);font-size:14px;">Please answer the following questions before starting the survey.</p>
+
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" id="demo-age" min="18" max="99" placeholder="e.g. 34">
+      </div>
+      <div class="form-group">
+        <label>Native language</label>
+        <input type="text" id="demo-lang" placeholder="e.g. English">
+      </div>
+      <div class="form-group">
+        <label>Other languages spoken (if any)</label>
+        <input type="text" id="demo-other" placeholder="e.g. Spanish, French">
+      </div>
+      <div class="form-group">
+        <label>Highest level of education completed</label>
+        <div class="radio-group" id="demo-edu"></div>
+      </div>
+      <div class="form-group">
+        <label>Country of residence</label>
+        <input type="text" id="demo-country" placeholder="e.g. United States">
+      </div>
+      <div class="form-group">
+        <label>Do you have formal training in linguistics?</label>
+        <div class="radio-group" id="demo-ling"></div>
+      </div>
+      <p class="error-msg" id="demo-error">Please complete all required fields before continuing.</p>
+      <button class="btn-next" onclick="submitDemographics()">Continue to Survey</button>
+    </div>
+  </div>
+
+  <!-- INSTRUCTION SCREEN -->
+  <div class="screen" id="screen-instruction">
+    <div class="card">
+      <div class="section-label" id="instr-label"></div>
+      <h1 id="instr-title"></h1>
+      <div class="instructions" id="instr-body"></div>
+      <button class="btn-next" id="instr-btn" onclick="startBlock()">Begin</button>
+    </div>
+  </div>
+
+  <!-- TRIAL SCREEN -->
+  <div class="screen" id="screen-trial">
+    <div class="card">
+      <div class="trial-counter" id="trial-counter"></div>
+      <div class="section-label" id="trial-label"></div>
+      <div id="trial-image"></div>
+      <div class="question-text" id="trial-question"></div>
+      <div id="trial-response"></div>
+      <p class="error-msg" id="trial-error">Please select a response before continuing.</p>
+      <button class="btn-next" id="btn-next-trial" onclick="nextTrial()">Next</button>
+    </div>
+  </div>
+
+  <!-- GOODBYE -->
+  <div class="screen" id="screen-goodbye">
+    <div class="card goodbye-card">
+      <h1>Thank you!</h1>
+      <p>You have completed the survey.</p>
+      <p>Your responses have been saved. Please click the button below to download your results file and send it to the researcher.</p>
+      <button class="btn-download" onclick="downloadResults()">Download Results</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ================================================================
+// DATA & CONFIGURATION
+// ================================================================
+
+// Image paths — update these to match your hosting location
+// If hosting on Google Drive, use direct download links:
+// https://drive.google.com/uc?export=download&id=FILE_ID
+var IMAGES = {
+  red_strip:   'https://drive.google.com/uc?export=download&id=1NqL9ASfEMZK9jwaPBxDDb1QTLb9ABFXK',
+  green_strip: 'https://drive.google.com/uc?export=download&id=1p9vqi4-wiT4cnuMISuOsf-YswgSLn2Uz',
+  plain_rug:   'https://drive.google.com/uc?export=download&id=1LsBa-ZfwEAvm0ORoVWVZ98uAQtfRrSpF',
+  green_rug:   'https://drive.google.com/uc?export=download&id=1RlmeO7KTSzUPKJDt4Tgd2ifDVNsH6WQq'
+};
+
+
+// ── Instruction texts (editable via admin panel) ─────────────────
+var _INSTR = {
+  A1: 'In this part you will read pairs of sentences connected by an arrow.<br><br><strong>Your job:</strong> does the sentence on the RIGHT have to be true if the sentence on the LEFT is true?<br><br><em>Example:</em><br>"The glass is clean." &rarr; "The glass is not dirty."<br>Answer: Yes - if something is clean, it cannot be dirty.<br><br>Answer <strong>YES</strong> if the right-hand sentence MUST be true.<br>Answer <strong>NO</strong> if the right-hand sentence may be true but is not necessarily true.<br><br>Go with your first instinct.',
+  A2: 'In this part you will read sentences and decide whether they make sense.<br><br><em>Example A</em> (makes sense):<br>"OBJECT X is happy, therefore it is in a good mood." &rarr; YES<br><br><em>Example B</em> (does not make sense):<br>"OBJECT X is clean and covered in filth." &rarr; NO<br><br>Answer <strong>YES</strong> if the sentence makes sense.<br>Answer <strong>NO</strong> if the sentence does not make sense.<br><br>Go with your first instinct.',
+  B:  'You will see a color strip with patches A-E and a sentence about one of the patches.<br><br>For each sentence, decide whether it is:<br><strong>True / False / Neither true nor false / Both true and false</strong><br><br>There are no right or wrong answers. Go with your first instinct.',
+  C3: 'You will see a green color strip with patches A-E and a sentence about one of the patches.<br><br>For each sentence, indicate whether it is <strong>True</strong> or <strong>False</strong>.<br><br>There are no right or wrong answers. Go with your first instinct.',
+  C4: 'You will see a red color strip with patches A-E and a sentence about one of the patches.<br><br>For each sentence, decide whether it is:<br><strong>True / False / Neither true nor false</strong><br><br>There are no right or wrong answers. Go with your first instinct.',
+  D:  'You will read sentences of the form <em>"The rug is [adverb] [adjective]."</em><br><br>For each sentence, rate how <strong>natural</strong> it sounds in ordinary English on a scale from <strong>1</strong> (completely unnatural) to <strong>7</strong> (completely natural).<br><br>Base your judgment on how the sentence would sound in everyday conversation. There are no right or wrong answers.'
+};
+
+// ── D Extended pairs ──────────────────────────────────────────────
+var ADJ_D_EXT = [['exactly','green'],['precisely','green'],['exactly','dark'],['precisely','dark'],['exactly','long'],['precisely','long'],['exactly','pale'],['precisely','pale'],['exactly','translucent'],['precisely','translucent']];
+
+// ── Consent text ──────────────────────────────────────────────────
+var _CONSENT_TEXT = 'You are invited to take part in a research study on how people interpret sentences containing adjectives. The study is conducted as part of academic research in linguistics.';
+
+// Adjective sets
+var ADJ_A = [
+  {adj:'bumpy',       cmp:'bumpier',           nom:'bumpy-ness'},
+  {adj:'big',         cmp:'bigger',            nom:'size'},
+  {adj:'green',       cmp:'greener',           nom:'green-ness'},
+  {adj:'light',       cmp:'lighter',           nom:'lightness'},
+  {adj:'dirty',       cmp:'dirtier',           nom:'dirtiness'},
+  {adj:'long',        cmp:'longer',            nom:'length'},
+  {adj:'pale',        cmp:'paler',             nom:'paleness'},
+  {adj:'pink',        cmp:'pinker',            nom:'pink-ness'},
+  {adj:'wide',        cmp:'wider',             nom:'width'},
+  {adj:'dark',        cmp:'darker',            nom:'darkness'},
+  {adj:'visible',     cmp:'more visible',      nom:'visibility'},
+  {adj:'transparent', cmp:'more transparent',  nom:'transparency'},
+  {adj:'red',         cmp:'redder',            nom:'redness'},
+  {adj:'opaque',      cmp:'more opaque',       nom:'opacity'}
+];
+
+var ADJ_D_MAIN = ['bumpy','spotted','uneven','dark','light','wide','long','green','white','flat','striped','curly','pale','opaque'];
+var ADJ_D1B    = ['bumpy','spotted','uneven','dark','light','wide','long','black','white','flat','striped','curly','pale','opaque'];
+var ADJ_D2     = ['bumpy','uneven','dark','light','green','flat','pale','striped'];
+var TOKENS     = ['A','B','C','D','E'];
+
+var OPT_ARROW  = ['Yes, it must be true', 'No, it may be true but not necessarily'];
+var OPT_SENSE  = ['Yes, makes sense', 'No, does not make sense'];
+var OPT_TRUTH4 = ['True','False','Neither true nor false','Both true and false'];
+var OPT_TRUTH3 = ['True','False','Neither true nor false'];
+var OPT_TF     = ['True','False'];
+
+var RED_GUIDE   = 'A = clearly NOT red &nbsp;|&nbsp; B = borderline &nbsp;|&nbsp; C = clear red, non-focal &nbsp;|&nbsp; D = prototype (best red) &nbsp;|&nbsp; E = over-saturated';
+var GREEN_GUIDE = 'A = clearly NOT green &nbsp;|&nbsp; B = borderline &nbsp;|&nbsp; C = prototypical green &nbsp;|&nbsp; D = borderline &nbsp;|&nbsp; E = clearly NOT green';
+
+// ================================================================
+// STATE
+// ================================================================
+var results = [];
+var demographics = {};
+var participantId = 'P' + Date.now();
+var trialStartTime = 0;
+var currentBlockTrials = [];
+var currentTrialIndex = 0;
+var currentBlock = null;
+var allBlocks = [];
+var blockIndex = 0;
+
+// ================================================================
+// UTILITIES
+// ================================================================
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function showScreen(id) {
+  var screens = document.querySelectorAll('.screen');
+  for (var i = 0; i < screens.length; i++) {
+    screens[i].classList.remove('active');
+  }
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function updateProgress() {
+  var total = allBlocks.length;
+  if (total === 0) return;
+  var done = blockIndex + (currentTrialIndex / Math.max(1, currentBlockTrials.length));
+  var pct = Math.min(100, Math.round((done / total) * 100));
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function makeRadioGroup(containerId, options, name) {
+  var el = document.getElementById(containerId);
+  el.innerHTML = '';
+  options.forEach(function(opt) {
+    var div = document.createElement('div');
+    div.className = 'radio-option';
+    div.innerHTML = '<input type="radio" name="' + name + '" value="' + opt + '">' + opt;
+    div.addEventListener('click', function() {
+      el.querySelectorAll('.radio-option').forEach(function(d){ d.classList.remove('selected'); });
+      div.classList.add('selected');
+      div.querySelector('input').checked = true;
+    });
+    el.appendChild(div);
+  });
+}
+
+function getRadioValue(name) {
+  var el = document.querySelector('input[name="' + name + '"]:checked');
+  return el ? el.value : null;
+}
+
+// ================================================================
+// DEMOGRAPHICS
+// ================================================================
+function startDemographics() {
+  makeRadioGroup('demo-edu', ['Primary school','Secondary school','Undergraduate degree','Postgraduate degree','Doctoral degree'], 'edu');
+  makeRadioGroup('demo-ling', ['No','Yes'], 'ling');
+  showScreen('screen-demographics');
+}
+
+function submitDemographics() {
+  var age     = document.getElementById('demo-age').value.trim();
+  var lang    = document.getElementById('demo-lang').value.trim();
+  var country = document.getElementById('demo-country').value.trim();
+  var edu     = getRadioValue('edu');
+  var ling    = getRadioValue('ling');
+
+  if (!age || !lang || !country || !edu || !ling) {
+    document.getElementById('demo-error').classList.add('visible');
+    return;
+  }
+  document.getElementById('demo-error').classList.remove('visible');
+
+  demographics = {
+    participant_id: participantId,
+    age: age,
+    native_lang: lang,
+    other_lang: document.getElementById('demo-other').value.trim(),
+    education: edu,
+    country: country,
+    linguistics_bg: ling
+  };
+
+  buildAllBlocks();
+  runNextBlock();
+}
+
+// ================================================================
+// BLOCK BUILDER
+// ================================================================
+function buildAllBlocks() {
+  allBlocks = [];
+
+  // ── Instrument A ─────────────────────────────────────────────
+  allBlocks.push({type:'instruction', key:'A_block1',
+    label:'PART A OF 4',
+    title:'Block 1: Rightward-Arrow Task',
+    body: _INSTR.A1,
+    btn:'Start Block 1'
+  });
+
+  // Pattern 1: comparative => positive
+  var p1 = shuffle(ADJ_A).map(function(d) {
+    return {type:'mc', instrument:'A', pattern:'1_arrow_comp_pos', adj:d.adj, nom:d.nom,
+      q:'"OBJECT X is ' + d.cmp + ' than OBJECT Y." &rarr; "OBJECT X is ' + d.adj + '."',
+      opts: OPT_ARROW};
+  });
+  allBlocks.push({type:'trials', trials: p1});
+
+  // Pattern 2: negation => zero degree
+  var p2 = shuffle(ADJ_A).map(function(d) {
+    return {type:'mc', instrument:'A', pattern:'2_arrow_neg_zero', adj:d.adj, nom:d.nom,
+      q:'"OBJECT X is not ' + d.adj + '." &rarr; "OBJECT X has zero degrees of ' + d.nom + '."',
+      opts: OPT_ARROW};
+  });
+  allBlocks.push({type:'trials', trials: p2});
+
+  allBlocks.push({type:'instruction', key:'A_block2',
+    label:'PART A OF 4',
+    title:'Block 2: Therefore / But Task',
+    body: _INSTR.A2,
+    btn:'Start Block 2'
+  });
+
+  var p1a = shuffle(ADJ_A).map(function(d) {
+    return {type:'mc', instrument:'A', pattern:'1a_therefore_comp_pos', adj:d.adj, nom:d.nom,
+      q:'"OBJECT X is ' + d.cmp + ' than OBJECT Y, therefore OBJECT X is ' + d.adj + '."',
+      opts: OPT_SENSE};
+  });
+  allBlocks.push({type:'trials', trials: p1a});
+
+  var p1b = shuffle(ADJ_A).map(function(d) {
+    return {type:'mc', instrument:'A', pattern:'1b_but_comp_anti', adj:d.adj, nom:d.nom,
+      q:'"OBJECT X is ' + d.cmp + ' than OBJECT Y, but OBJECT X is not ' + d.adj + '."',
+      opts: OPT_SENSE};
+  });
+  allBlocks.push({type:'trials', trials: p1b});
+
+  var p2a = shuffle(ADJ_A).map(function(d) {
+    return {type:'mc', instrument:'A', pattern:'2a_therefore_neg_zero', adj:d.adj, nom:d.nom,
+      q:'"OBJECT X is not ' + d.adj + ', therefore it has zero degrees of ' + d.nom + '."',
+      opts: OPT_SENSE};
+  });
+  allBlocks.push({type:'trials', trials: p2a});
+
+  var p2b = shuffle(ADJ_A).map(function(d) {
+    return {type:'mc', instrument:'A', pattern:'2b_but_neg_anti', adj:d.adj, nom:d.nom,
+      q:'"OBJECT X is not ' + d.adj + ', but it has some degree of ' + d.nom + '."',
+      opts: OPT_SENSE};
+  });
+  allBlocks.push({type:'trials', trials: p2b});
+
+  // ── Instrument B ─────────────────────────────────────────────
+  allBlocks.push({type:'instruction', key:'B',
+    label:'PART B OF 4',
+    title:'Borderline Contradiction Survey',
+    body: _INSTR.B,
+    btn:'Start Part B'
+  });
+
+  var bItems = shuffle([
+    {section:'1_controls',      sent:'Token A is red.'},
+    {section:'1_controls',      sent:'Token A is not red.'},
+    {section:'1_controls',      sent:'Token D is red.'},
+    {section:'1_controls',      sent:'Token D is not red.'},
+    {section:'2_intermediate',  sent:'Token B is red.'},
+    {section:'2_intermediate',  sent:'Token B is not red.'},
+    {section:'2_intermediate',  sent:'Token C is red.'},
+    {section:'2_intermediate',  sent:'Token C is not red.'},
+    {section:'2_intermediate',  sent:'Token E is red.'},
+    {section:'2_intermediate',  sent:'Token E is not red.'},
+    {section:'3_defeasibility', sent:'Token A is red, but it is not the best red.'},
+    {section:'3_defeasibility', sent:'Token B is red, but it is not the best red.'},
+    {section:'3_defeasibility', sent:'Token C is red, but it is not the best red.'},
+    {section:'3_defeasibility', sent:'Token E is red, but it is not the best red.'},
+    {section:'3_defeasibility', sent:'Token D is red, but it is not the best red.'},
+    {section:'4_metalinguistic',sent:'It is true that Token B is red.'},
+    {section:'4_metalinguistic',sent:'It is false that Token B is red.'},
+    {section:'4_metalinguistic',sent:'Token B is definitely red.'},
+    {section:'4_metalinguistic',sent:'Token B is definitely not red.'},
+    {section:'4_metalinguistic',sent:'It is true that Token D is red.'},
+    {section:'4_metalinguistic',sent:'It is false that Token D is red.'},
+    {section:'4_metalinguistic',sent:'Token D is definitely red.'},
+    {section:'4_metalinguistic',sent:'Token D is definitely not red.'}
+  ]).map(function(d) {
+    return {type:'mc', instrument:'B', section:d.section,
+      img:'red_strip', guide: RED_GUIDE,
+      q: d.sent, opts: OPT_TRUTH4};
+  });
+  allBlocks.push({type:'trials', trials: bItems});
+
+  // ── Instrument C3 ─────────────────────────────────────────────
+  // Latin square for C3 group order (based on participant counter mod 3)
+  var c3Counter = parseInt(participantId.slice(-1)) % 3;
+  var c3Groups = [
+    {key:'g1', label:'Simple Predication', stemFn: function(t){ return 'Token ' + t + ' is green.'; }},
+    {key:'g2', label:'Definitely P',       stemFn: function(t){ return 'Token ' + t + ' is definitely green.'; }},
+    {key:'g3', label:'It is true that P',  stemFn: function(t){ return 'It is true that Token ' + t + ' is green.'; }}
+  ];
+  var c3Order = [
+    [0,1,2],[1,2,0],[2,0,1]
+  ][c3Counter];
+
+  allBlocks.push({type:'instruction', key:'C3',
+    label:'PART C OF 4',
+    title:'Color Judgments — Green Strip',
+    body: _INSTR.C3,
+    btn:'Start Part C3'
+  });
+
+  c3Order.forEach(function(gi) {
+    var g = c3Groups[gi];
+    var trials = shuffle(TOKENS).map(function(tok) {
+      return {type:'mc', instrument:'C3', group: g.label,
+        img:'green_strip', guide: GREEN_GUIDE,
+        q: g.stemFn(tok), tok: tok, opts: OPT_TF};
+    });
+    allBlocks.push({type:'trials', trials: trials});
+  });
+
+  // ── Instrument C4 ─────────────────────────────────────────────
+  var c4Counter = (parseInt(participantId.slice(-2,-1)) || 0) % 3;
+  var c4Groups = [
+    {key:'g1', label:'Sentence negation',        stemFn: function(t){ return 'It is not the case that Token ' + t + ' is red.'; }},
+    {key:'g2', label:'Predicate negation',        stemFn: function(t){ return 'Token ' + t + ' is not-red.'; }},
+    {key:'g3', label:'Metalinguistic negation',   stemFn: function(t){ return 'Token ' + t + ' is red, but not exactly red.'; }}
+  ];
+  var c4Order = [
+    [0,1,2],[1,2,0],[2,0,1]
+  ][c4Counter];
+
+  allBlocks.push({type:'instruction', key:'C4',
+    label:'PART C OF 4',
+    title:'Negation Judgments — Red Strip',
+    body: _INSTR.C4,
+    btn:'Start Part C4'
+  });
+
+  c4Order.forEach(function(gi) {
+    var g = c4Groups[gi];
+    var trials = shuffle(TOKENS).map(function(tok) {
+      return {type:'mc', instrument:'C4', group: g.label,
+        img:'red_strip', guide: RED_GUIDE,
+        q: g.stemFn(tok), tok: tok, opts: OPT_TRUTH3};
+    });
+    allBlocks.push({type:'trials', trials: trials});
+  });
+
+  // ── Instrument D ─────────────────────────────────────────────
+  allBlocks.push({type:'instruction', key:'D',
+    label:'PART D OF 4',
+    title:'Naturalness Rating',
+    body: _INSTR.D,
+    btn:'Start Part D'
+  });
+
+  // D1a: completely — no image
+  var d1a = shuffle(ADJ_D_MAIN).map(function(adj) {
+    return {type:'scale', instrument:'D', block:'D1a', adv:'completely', adj:adj,
+      q:'The rug is completely ' + adj + '.', img:null};
+  });
+  allBlocks.push({type:'trials', trials: d1a});
+
+  // D1b: almost — plain rug, green->black
+  var d1b = shuffle(ADJ_D1B).map(function(adj) {
+    return {type:'scale', instrument:'D', block:'D1b', adv:'almost', adj:adj,
+      q:'The rug is almost ' + adj + '.', img:'plain_rug'};
+  });
+  allBlocks.push({type:'trials', trials: d1b});
+
+  // D2: precisely / exactly — green rug
+  var d2 = [];
+  ADJ_D2.forEach(function(adj) {
+    d2.push({type:'scale', instrument:'D', block:'D2', adv:'precisely', adj:adj, q:'The rug is precisely ' + adj + '.', img:'green_rug'});
+    d2.push({type:'scale', instrument:'D', block:'D2', adv:'exactly',   adj:adj, q:'The rug is exactly '   + adj + '.', img:'green_rug'});
+  });
+  allBlocks.push({type:'trials', trials: shuffle(d2)});
+
+  // D3: excessively / too — green rug
+  var d3 = [];
+  ADJ_D2.forEach(function(adj) {
+    d3.push({type:'scale', instrument:'D', block:'D3', adv:'excessively', adj:adj, q:'The rug is excessively ' + adj + '.', img:'green_rug'});
+    d3.push({type:'scale', instrument:'D', block:'D3', adv:'too',         adj:adj, q:'The rug is too '         + adj + '.', img:'green_rug'});
+  });
+  allBlocks.push({type:'trials', trials: shuffle(d3)});
+
+  // D Extended — green rug
+  var dext = shuffle(ADJ_D_EXT.map(function(p){ return {adv:p[0],adj:p[1]}; })).map(function(d) {
+    return {type:'scale', instrument:'D', block:'D_ext', adv:d.adv, adj:d.adj,
+      q:'The rug is ' + d.adv + ' ' + d.adj + '.', img:'green_rug'};
+  });
+  allBlocks.push({type:'trials', trials: dext});
+}
+
+// ================================================================
+// BLOCK RUNNER
+// ================================================================
+function runNextBlock() {
+  if (blockIndex >= allBlocks.length) {
+    showGoodbye();
+    return;
+  }
+  currentBlock = allBlocks[blockIndex];
+  updateProgress();
+
+  if (currentBlock.type === 'instruction') {
+    showInstruction(currentBlock);
+  } else if (currentBlock.type === 'trials') {
+    currentBlockTrials = currentBlock.trials;
+    currentTrialIndex = 0;
+    showTrial();
+  }
+}
+
+function showInstruction(block) {
+  document.getElementById('instr-label').textContent = block.label || '';
+  document.getElementById('instr-title').textContent = block.title;
+  document.getElementById('instr-body').innerHTML = block.body;
+  document.getElementById('instr-btn').textContent = block.btn || 'Begin';
+  showScreen('screen-instruction');
+}
+
+function startBlock() {
+  blockIndex++;
+  runNextBlock();
+}
+
+// ================================================================
+// TRIAL RUNNER
+// ================================================================
+function showTrial() {
+  updateProgress();
+  if (currentTrialIndex >= currentBlockTrials.length) {
+    blockIndex++;
+    runNextBlock();
+    return;
+  }
+
+  var trial = currentBlockTrials[currentTrialIndex];
+  var total = currentBlockTrials.length;
+
+  document.getElementById('trial-counter').textContent =
+    'Question ' + (currentTrialIndex + 1) + ' of ' + total;
+
+  // Label
+  var labelEl = document.getElementById('trial-label');
+  labelEl.textContent = trial.instrument ? ('Instrument ' + trial.instrument) : '';
+
+  // Image
+  var imgEl = document.getElementById('trial-image');
+  imgEl.innerHTML = '';
+  if (trial.img && IMAGES[trial.img]) {
+    if (trial.img === 'plain_rug' || trial.img === 'green_rug') {
+      imgEl.innerHTML =
+        '<div class="rug-container"><img src="' + IMAGES[trial.img] + '" alt="Reference rug"></div>';
+    } else {
+      imgEl.innerHTML =
+        '<div class="strip-container"><img src="' + IMAGES[trial.img] + '" alt="Color reference strip"></div>' +
+        '<div class="strip-guide">' + (trial.guide || '') + '</div>';
+    }
+  }
+
+  // Question
+  document.getElementById('trial-question').innerHTML = trial.q;
+
+  // Response
+  var respEl = document.getElementById('trial-response');
+  respEl.innerHTML = '';
+
+  if (trial.type === 'mc') {
+    var div = document.createElement('div');
+    div.className = 'options';
+    trial.opts.forEach(function(opt, idx) {
+      var label = document.createElement('label');
+      label.className = 'option';
+      label.innerHTML = '<input type="radio" name="trial_resp" value="' + opt + '">' + opt;
+      label.addEventListener('click', function() {
+        div.querySelectorAll('.option').forEach(function(o){ o.classList.remove('selected'); });
+        label.classList.add('selected');
+        setTimeout(function(){ nextTrial(); }, 300);
+      });
+      div.appendChild(label);
+    });
+    respEl.appendChild(div);
+  } else if (trial.type === 'scale') {
+    var scDiv = document.createElement('div');
+    scDiv.className = 'scale-container';
+    scDiv.innerHTML =
+      '<div class="scale-labels"><span>1 — Completely unnatural</span><span>7 — Completely natural</span></div>' +
+      '<div class="scale-buttons" id="scale-btns"></div>';
+    respEl.appendChild(scDiv);
+    var btnsEl = document.getElementById('scale-btns');
+    for (var n = 1; n <= 7; n++) {
+      (function(val) {
+        var btn = document.createElement('button');
+        btn.className = 'scale-btn';
+        btn.textContent = val;
+        btn.addEventListener('click', function() {
+          btnsEl.querySelectorAll('.scale-btn').forEach(function(b){ b.classList.remove('selected'); });
+          btn.classList.add('selected');
+          btn.dataset.val = val;
+          setTimeout(function(){ nextTrial(); }, 300);
+        });
+        btnsEl.appendChild(btn);
+      })(n);
+    }
+  }
+
+  document.getElementById('trial-error').classList.remove('visible');
+  trialStartTime = Date.now();
+  showScreen('screen-trial');
+}
+
+function nextTrial() {
+  var rt = Date.now() - trialStartTime;
+  var trial = currentBlockTrials[currentTrialIndex];
+  var response = null;
+
+  if (trial.type === 'mc') {
+    var checked = document.querySelector('input[name="trial_resp"]:checked');
+    if (!checked) {
+      document.getElementById('trial-error').classList.add('visible');
+      return;
+    }
+    response = checked.value;
+  } else if (trial.type === 'scale') {
+    var selected = document.querySelector('.scale-btn.selected');
+    if (!selected) {
+      document.getElementById('trial-error').classList.add('visible');
+      return;
+    }
+    response = selected.textContent;
+  }
+
+  // Save result
+  var row = Object.assign({}, demographics, {
+    participant_id: participantId,
+    instrument:  trial.instrument  || '',
+    block:       trial.block       || trial.pattern || trial.group || '',
+    pattern:     trial.pattern     || '',
+    group:       trial.group       || '',
+    section:     trial.section     || '',
+    adjective:   trial.adj        || '',
+    nominal:     trial.nom        || '',
+    token:       trial.tok        || '',
+    adverb:      trial.adv        || '',
+    sentence:    trial.q,
+    response:    response,
+    rt_ms:       rt
+  });
+  results.push(row);
+
+  currentTrialIndex++;
+  showTrial();
+}
+
+// ================================================================
+// GOODBYE & DOWNLOAD
+// ================================================================
+function showGoodbye() {
+  document.getElementById('progress-fill').style.width = '100%';
+  showScreen('screen-goodbye');
+}
+
+function downloadResults() {
+  if (results.length === 0) {
+    alert('No results to download.');
+    return;
+  }
+
+  // Build CSV
+  var cols = Object.keys(results[0]);
+  var lines = [cols.join(',')];
+  results.forEach(function(row) {
+    var vals = cols.map(function(c) {
+      var v = String(row[c] || '').replace(/"/g, '""');
+      return '"' + v + '"';
+    });
+    lines.push(vals.join(','));
+  });
+  var csv = lines.join('\n');
+
+  var blob = new Blob([csv], {type: 'text/csv'});
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'results_' + participantId + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ================================================================
+// INIT — build demographic radio groups on load
+// ================================================================
+window.addEventListener('load', function() {
+  // Nothing needed — demographics built when consent accepted
+});
+</script>
+
+<!-- ── Admin Toggle Button ── -->
+<button id="admin-toggle" onclick="toggleAdmin()" title="Edit experiment">⚙</button>
+
+<!-- ── Admin Panel ── -->
+<div id="admin-panel" class="open">
+  <div id="admin-inner">
+    <h2>✏ Experiment Editor</h2>
+    <p style="font-family:Trebuchet MS,sans-serif;font-size:13px;color:#888;margin-bottom:4px">
+      Edit the experiment settings below. Click <strong>Apply &amp; Export</strong>
+      to download an updated HTML file with your changes baked in.
+      Your current session is not affected until you reload with the new file.
+    </p>
+
+    <h3>Image URLs</h3>
+    <p class="hint">Direct Google Drive links or any public image URL. Format: https://drive.google.com/uc?export=download&amp;id=FILE_ID</p>
+    <label>Red strip (Instruments B and C4)</label>
+    <input type="text" id="ed-img-red" placeholder="URL for red strip image">
+    <label>Green strip (Instrument C3)</label>
+    <input type="text" id="ed-img-green" placeholder="URL for green strip image">
+    <label>Plain rug (Instrument D1b)</label>
+    <input type="text" id="ed-img-plain" placeholder="URL for plain rug image">
+    <label>Green rug (Instruments D2, D3, Extended)</label>
+    <input type="text" id="ed-img-grug" placeholder="URL for green rug image">
+
+    <h3>Instrument A — Adjective Set</h3>
+    <p class="hint">One adjective per line. Format: adjective | comparative | nominal<br>
+    Example: &nbsp; red | redder | redness</p>
+    <textarea id="ed-adja" rows="16"></textarea>
+
+    <h3>Instrument A — Instructions</h3>
+    <label>Block 1 (Arrow task) instructions</label>
+    <textarea id="ed-instr-a1" rows="5"></textarea>
+    <label>Block 2 (Therefore/But task) instructions</label>
+    <textarea id="ed-instr-a2" rows="5"></textarea>
+
+    <h3>Instrument B — Instructions</h3>
+    <textarea id="ed-instr-b" rows="4"></textarea>
+
+    <h3>Instrument C3 — Instructions</h3>
+    <textarea id="ed-instr-c3" rows="4"></textarea>
+
+    <h3>Instrument C4 — Instructions</h3>
+    <textarea id="ed-instr-c4" rows="4"></textarea>
+
+    <h3>Instrument D — Instructions</h3>
+    <textarea id="ed-instr-d" rows="4"></textarea>
+
+    <h3>Instrument D — Adjective Sets</h3>
+    <label>D main set (D1a: completely) — one per line</label>
+    <textarea id="ed-adjd-main" rows="5"></textarea>
+    <label>D1b set (almost) — one per line — use "black" instead of "green" here</label>
+    <textarea id="ed-adjd-1b" rows="5"></textarea>
+    <label>D2/D3 focused set (precisely, exactly, excessively, too) — one per line</label>
+    <textarea id="ed-adjd-2" rows="4"></textarea>
+    <label>D Extended pairs — one per line, format: adverb | adjective</label>
+    <textarea id="ed-adjd-ext" rows="6"></textarea>
+
+    <h3>Consent text</h3>
+    <textarea id="ed-consent" rows="6"></textarea>
+
+    <div class="admin-btns">
+      <button class="admin-btn admin-btn-primary" onclick="applyAndExport()">
+        ⇩ Apply &amp; Export HTML
+      </button>
+      <button class="admin-btn admin-btn-secondary" onclick="loadCurrentValues()">
+        ↻ Reload current values
+      </button>
+      <button class="admin-btn admin-btn-close" onclick="toggleAdmin()">
+        ✕ Close
+      </button>
+    </div>
+    <div id="admin-msg">Generating updated file...</div>
+  </div>
+</div>
+
+<script>
+// ── Admin panel logic ────────────────────────────────────────────
+
+function toggleAdmin() {
+  var panel = document.getElementById('admin-panel');
+  if (panel.classList.contains('open')) {
+    panel.classList.remove('open');
+  } else {
+    loadCurrentValues();
+    panel.classList.add('open');
+  }
+}
+
+function loadCurrentValues() {
+  // Images
+  document.getElementById('ed-img-red').value   = IMAGES.red_strip;
+  document.getElementById('ed-img-green').value  = IMAGES.green_strip;
+  document.getElementById('ed-img-plain').value  = IMAGES.plain_rug;
+  document.getElementById('ed-img-grug').value   = IMAGES.green_rug;
+
+  // ADJ_A
+  document.getElementById('ed-adja').value = ADJ_A.map(function(d) {
+    return d.adj + ' | ' + d.cmp + ' | ' + d.nom;
+  }).join('\n');
+
+  // Instructions
+  document.getElementById('ed-instr-a1').value = _INSTR.A1;
+  document.getElementById('ed-instr-a2').value = _INSTR.A2;
+  document.getElementById('ed-instr-b').value  = _INSTR.B;
+  document.getElementById('ed-instr-c3').value = _INSTR.C3;
+  document.getElementById('ed-instr-c4').value = _INSTR.C4;
+  document.getElementById('ed-instr-d').value  = _INSTR.D;
+
+  // ADJ_D sets
+  document.getElementById('ed-adjd-main').value = ADJ_D_MAIN.join('\n');
+  document.getElementById('ed-adjd-1b').value   = ADJ_D1B.join('\n');
+  document.getElementById('ed-adjd-2').value    = ADJ_D2.join('\n');
+  document.getElementById('ed-adjd-ext').value  = ADJ_D_EXT.map(function(p) {
+    return p[0] + ' | ' + p[1];
+  }).join('\n');
+
+  // Consent
+  document.getElementById('ed-consent').value = _CONSENT_TEXT;
+}
+
+function applyAndExport() {
+  var msg = document.getElementById('admin-msg');
+  msg.textContent = 'Generating updated file...';
+
+  // Parse adjective sets
+  function parseAdjA(text) {
+    return text.trim().split('\n').filter(function(l){ return l.trim(); }).map(function(l) {
+      var parts = l.split('|').map(function(p){ return p.trim(); });
+      return '{adj:\'' + parts[0] + '\', cmp:\'' + parts[1] + '\', nom:\'' + parts[2] + '\'}';
+    });
+  }
+
+  function parseList(text) {
+    return text.trim().split('\n').filter(function(l){ return l.trim(); }).map(function(l){
+      return '\'' + l.trim() + '\'';
+    });
+  }
+
+  function parsePairs(text) {
+    return text.trim().split('\n').filter(function(l){ return l.trim(); }).map(function(l) {
+      var parts = l.split('|').map(function(p){ return p.trim(); });
+      return '[\''+parts[0]+'\',\''+parts[1]+'\']';
+    });
+  }
+
+  // Get current HTML source
+  var src = document.documentElement.outerHTML;
+
+  // Replace IMAGES block
+  var newImages = "var IMAGES = {\n" +
+    "  red_strip:   '" + document.getElementById('ed-img-red').value.trim() + "',\n" +
+    "  green_strip: '" + document.getElementById('ed-img-green').value.trim() + "',\n" +
+    "  plain_rug:   '" + document.getElementById('ed-img-plain').value.trim() + "',\n" +
+    "  green_rug:   '" + document.getElementById('ed-img-grug').value.trim() + "'\n};";
+  src = src.replace(/var IMAGES = \{[\s\S]*?\};/, newImages);
+
+  // Replace ADJ_A
+  var adjALines = parseAdjA(document.getElementById('ed-adja').value);
+  var newAdjA = "var ADJ_A = [\n  " + adjALines.join(',\n  ') + "\n];";
+  src = src.replace(/var ADJ_A = \[[\s\S]*?\];/, newAdjA);
+
+  // Replace ADJ_D_MAIN
+  var newDMain = "var ADJ_D_MAIN = [" + parseList(document.getElementById('ed-adjd-main').value).join(',') + "];";
+  src = src.replace(/var ADJ_D_MAIN = \[[\s\S]*?\];/, newDMain);
+
+  // Replace ADJ_D1B
+  var newD1B = "var ADJ_D1B = ['bumpy','spotted','uneven','dark','light','wide','long','black','white','flat','striped','curly','pale','opaque'];";
+  src = src.replace(/var ADJ_D1B = \[[\s\S]*?\];/, newD1B);
+
+  // Replace ADJ_D2
+  var newD2 = "var ADJ_D2 = ['bumpy','uneven','dark','light','green','flat','pale','striped'];";
+  src = src.replace(/var ADJ_D2 = \[[\s\S]*?\];/, newD2);
+
+  // Replace ADJ_D_EXT
+  var newDExt = "var ADJ_D_EXT = [" + parsePairs(document.getElementById('ed-adjd-ext').value).join(',') + "];";
+  src = src.replace(/var ADJ_D_EXT = \[[\s\S]*?\];/, newDExt);
+
+  // Replace instructions
+  function escStr(s) { return s.replace(/'/g, "\\'"); }
+  src = src.replace(/(_INSTR\.A1 = ')[^']*(')/, "$1" + escStr(document.getElementById('ed-instr-a1').value) + "$2");
+  src = src.replace(/(_INSTR\.A2 = ')[^']*(')/, "$1" + escStr(document.getElementById('ed-instr-a2').value) + "$2");
+  src = src.replace(/(_INSTR\.B  = ')[^']*(')/, "$1" + escStr(document.getElementById('ed-instr-b').value)  + "$2");
+  src = src.replace(/(_INSTR\.C3 = ')[^']*(')/, "$1" + escStr(document.getElementById('ed-instr-c3').value) + "$2");
+  src = src.replace(/(_INSTR\.C4 = ')[^']*(')/, "$1" + escStr(document.getElementById('ed-instr-c4').value) + "$2");
+  src = src.replace(/(_INSTR\.D  = ')[^']*(')/, "$1" + escStr(document.getElementById('ed-instr-d').value)  + "$2");
+
+  // Download updated file
+  var blob = new Blob([src], {type: 'text/html'});
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'color_survey_updated.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  msg.textContent = 'Done! Check your Downloads folder for color_survey_updated.html';
+}
+</script>
+
+
+
+</body></html>
